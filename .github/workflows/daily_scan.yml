@@ -1,0 +1,25 @@
+name: Daily CAR Scanner
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 9 * * 1-5' # Mon-Fri 3:15 PM IST
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -q yfinance pandas openpyxl
+      - name: Run CAR Scanner
+        run: python scanner.py
+      - name: Upload Breakout Excel
+        uses: actions/upload-artifact@v4
+        with:
+          name: Final_Breakout_List
+          path: Final_Breakout_List.xlsx
+          if-no-files-found: ignore
